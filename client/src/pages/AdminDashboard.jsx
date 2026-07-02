@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 import { Trash2, Edit, Plus, X, Save, Wand2, Camera } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -24,7 +24,7 @@ const AdminDashboard = () => {
 
     const fetchProducts = async () => {
         try {
-            const response = await axios.get('http://localhost:3001/api/products');
+            const response = await api.get('/products');
             setProducts(response.data);
         } catch (error) {
             console.error('Error fetching products:', error);
@@ -34,7 +34,7 @@ const AdminDashboard = () => {
     const handleDelete = async (id) => {
         if (window.confirm('Are you sure you want to delete this product?')) {
             try {
-                await axios.delete(`http://localhost:3001/api/products/${id}`);
+                await api.delete(`/products/${id}`);
                 fetchProducts();
             } catch (error) {
                 console.error('Error deleting product:', error);
@@ -45,10 +45,16 @@ const AdminDashboard = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            const payload = {
+                ...formData,
+                price: Number(formData.price),
+                stock: Number(formData.stock) || 0,
+            };
+
             if (editingProduct) {
-                await axios.put(`http://localhost:3001/api/products/${editingProduct._id}`, formData);
+                await api.put(`/products/${editingProduct._id}`, payload);
             } else {
-                await axios.post('http://localhost:3001/api/products', formData);
+                await api.post('/products', payload);
             }
             setIsModalOpen(false);
             setEditingProduct(null);
@@ -68,7 +74,7 @@ const AdminDashboard = () => {
 
         setIsGeneratingDescription(true);
         try {
-            const response = await axios.post('http://localhost:3001/api/products/generate-description', {
+            const response = await api.post('/products/generate-description', {
                 name: formData.name,
                 features: formData.category // Using category as a simple feature for now
             });
@@ -93,7 +99,7 @@ const AdminDashboard = () => {
 
         try {
             console.log('Generating details from image...');
-            const response = await axios.post('http://localhost:3001/api/products/generate-details-from-image', data, {
+            const response = await api.post('/products/generate-details-from-image', data, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             const { name, description, category } = response.data.data;
